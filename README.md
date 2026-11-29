@@ -141,7 +141,7 @@ To examine the influence of the hidden layers on model error, the optimal archit
 |hidden_layers|(10, 20, 40, 20, 10, 5)|0.8330192156804808|0.006255700684871613|0.38518902976727176|0.012447381926708759|
 |hidden_layers|(12, 24, 48, 24, 12, 6)|0.842320207365558 |0.006335436233308696|0.38954995679739896|0.013312848254386347|
 
-As seen, the mean RMSE and NRMSE as well as the standard deviation of the NRMSE reach their minimum at the optimial hidden layers architecture. The standard deviation of the RMSE is at a minimum at the 4th most complex hidden layer architecture. Thus, we can confirm that the optimal chosen architecture is complex enough to generally provide the lowest error in terms of our evaluation metrics. Increasing the complexity beyond this does not prove to be significantly beneficial. 
+As seen, the mean RMSE and NRMSE as well as the standard deviation of the NRMSE reach their minimum at the optimal hidden layers architecture. The standard deviation of the RMSE is at a minimum at the 4th most complex hidden layer architecture. Thus, we can confirm that the optimal chosen architecture is complex enough to generally provide the lowest error in terms of our evaluation metrics. Increasing the complexity beyond this does not prove to be significantly beneficial. 
 
 **Activation**
 In inspecting the effects of the activation function, four different activation functions are compared to one another: the sigmoid function, the hyperbolic tangent (tanh) function, the rectified linear unit (ReLU) function, and the leaky ReLU function. Summary statistics for each function are shown in the following table. 
@@ -205,16 +205,22 @@ Finally, the impact of the weight decay is investigated and summarized in Table 
 Using a weight factor of 0 returned the lowest error across all evaluation metrics. The error is relatively consistent across all weights, again suggesting a minimal impact on the model's performance; however, error increases relatively significantly at a weight of 0.1. This indicates that when the model's weights are shrunk towards zero, the accuracy of the model is hindered, and the model has the potential to be overfit. 
 
 ### Theoretical Improvements 
+layer architecture. Increasing the number of neurons beyond the optimal architecture did not improve model performance, suggesting that investigating different network depths and neuron distributions may be more beneficial. Further combinations of hyperparameters could also be investigated, particularly interactions between architecture, activation function, and learning rates near 0.001.
+
+Since batch sizes between 16 and 256 produced comparable NRMSE values, more extreme batch sizes could be investigated to determine whether training time could be reduced without compromising predictive accuracy. Further investigation of weight decay would be a lower priority, as additional regularization did not improve model performance.
+
+Increasing the number of epochs would only be beneficial if alternative architectures required longer training to converge. A larger dataset could also be investigated, if available, to determine whether the remaining prediction error could be reduced through additional training data.
 More combinations of hyperparameters, more epochs, use a larger data set, maybe using extreme values for batch size since there wasnt too much of an impact. 
 ### Comparable Model Performance
-Our optimized model can be compared to an optimized polynomial regression model to 
+Our optimized model can be compared to an optimized polynomial regression model to assess whether the increased complexity of the neural network provides sufficient improvements in predictive accuracy to justify the additional computational expense. Polynomial degrees of 1, 2, and 3 were evaluated using five-fold cross-validation, with the optimal degree, degree 3 being selected based on the lowest RMSE. Both optimized models were evaluated using the same independent testing dataset.
 
+#### Table 7: Comparison of predictive performance between the optimized neural network and polynomial regression models.
+|Target                                    |NN RMSE              |NN NRMSE          |Polynomial RMSE      |Polynomial NRMSE  |
+|------------------------------------------|---------------------|------------------|---------------------|------------------|
+|Specific Growth Rate [d^-1]               |0.026033289055517148 |0.3885565530674201|0.03137122232619284  |0.4682271988984006|
+|Specific Death Rate [d^-1]                |0.0032592800047837886|0.2716066670653157|0.0033473732596200844|0.278947771635007 |
+|Specific Production Rate [pg cell^-1 d^-1]|2.4703041485255826   |0.4626037731321316|2.888590733233155    |0.5409345942384185|
 
-      
-        - Based on all the data you have collected on the influence of these hyperparameters on model error, discuss
-          what next steps you would take to improve the model if you had access to more computational power.
-        - Compare the performance of your optimized neural network to that of an optimized polynomial regression model.
-            - You do not need to do anything fancy here, you can recycle old code from the course or past assignments.
-            - Discuss the difference in model performance and training time. You do not need to provide exact values for
-              training time, just describe the order of magnitude (e.g., seconds vs minutes vs hours, etc.).
+The neural network outperformed polynomial regression across all three target variables, achieving an overall reduction in mean NRMSE of 12.8%. The greatest improvements were observed for the specific growth and production rates, suggesting that the neural network was better able to capture their underlying nonlinear relationships with the input variables. However, the relatively small improvement of 2.6% for the specific death rate suggests that the additional model complexity may not be justified for this target alone.
 
+In terms of computational expense, the optimized neural network required approximately 3.3 minutes to train, whereas polynomial regression required less than one minute, including polynomial degree optimization. Despite requiring approximately 4.5 times longer, the neural network achieved a 12.8% reduction in mean NRMSE. Therefore, the neural network would be preferable when predictive accuracy is prioritized, while polynomial regression may be more practical when computational resources are limited.
