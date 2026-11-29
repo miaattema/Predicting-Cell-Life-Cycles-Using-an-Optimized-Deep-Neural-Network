@@ -20,40 +20,64 @@ This project develops and evaluates a fully connected deep neural network to pre
     
 ## Code Design
 ### Workflow 
-For the creation of the optimized neural network capable of predicting cell growth, death, and production based on various input features, several steps must be undergone. An initial set of optimal hyperparameters is chosen and then cross-validated; next, the impacts of the individual hyperparameters are assessed, and finally, the fully connected optimized neural network is compared to a polynomial model. 
+For the creation of the optimized neural network capable of predicting cell growth, death, and production based on various input features, several steps must be undergone. An initial set of optimal hyperparameters is chosen and then cross-validated; next, the impacts of the individual hyperparameters are assessed, and finally, the fully connected optimized neural network is compared to a polynomial model. Several classes and functions are imported throughout the execution of the code. During the production of the optimized neural network as well as the cross-validation, the class FullyConnectedNeuralNetwork is called to load, split, prepare, and train the data, as well as to build, evaluate, and cross-validate the model within the Main.py file. 
 ### Data Loading
-The data was imported using pd.read_csv, which loads the provided CSV data file into a two-dimensional Pandas DataFrame, and os.path.join, which combines the file directory into a single path. The features and targets are separated based on their position in the dataset. The CSV file contains data for cell cultures. The first three columns are the target values, which are the specific cell growth, death, and production rates, respectively. The subsequent columns are the input features, comprised of temperature [°C], pH, glucose [mM], glutamine [mM], lactate [mM], ammonia [mM], and viable cell density (VCD) [cells/mL]. The target and feature columns are then converted to NumPy arrays so that they can be interpreted by the deep- and machine-learning model libraries.  
+The data was imported using pd.read_csv, which loads the provided CSV data file into a two-dimensional Pandas DataFrame, and os.path.join, which combines the file directory into a single path. The features and targets are separated based on their position in the dataset. The CSV file contains data for cell cultures. The first three columns are the target values, which are the specific cell growth, death, and production rates, respectively. The subsequent columns are the input features, comprised of temperature [°C], pH, glucose [mM], glutamine [mM], lactate [mM], ammonia [mM], and viable cell density (VCD) [cells/mL]. The target and feature columns are then converted to NumPy and Tensor arrays so that they can be interpreted by the deep- and machine-learning model libraries. Data is loaded in both the Main.py and Classes.py files.
 ### Preprocessing
-Each sub-section of the workflow undergoes different preprocessing steps. Preprocessing is important because [add] and contributes to the workflow by [add]. 
+Each sub-section of the workflow undergoes different preprocessing steps. Preprocessing is important because it prepares the data into a form that can be used for training and optimization. Preprocessing contributes to the workflow by [add]. 
 
 **Model Optimization**
 
-For the initial model optimization, a train_test_split approach is utilized to simplify the code and its execution, ultimately reducing computational resources. The data is first split into its training and testing sets. The training set accounts for 80% of the total dataset, while the testing set accounts for the remaining 20%. To ensure replicability when the code is rerun, random_state=0 is chosen. 
+For the initial model optimization, a train_test_split approach is utilized to simplify the code and its execution, ultimately reducing computational resources. The data is first split into its development and testing sets. The development set is then split further into training and validation sets to evaluate the model losses during hyperparameter searching. Both of these splits use the train_test_split function. The development set accounts for 80% of the total dataset, while the testing set accounts for the remaining 20%. The development set is split such that training accounts for 80% and validation the other 20%. To ensure replicability when the code is rerun, random_state=0 is chosen.
 
-**Cross-Validation**
+**FullyConnectedNeuralNetwork Class**
 
-**Investigating Hyperparameter Impact**
-
-**Comparison with Machine Learning Approach**
+Within the FullyConnectedNeuralNetwork Class, the data is split using the train_test_split function. Next, StandardScaler is implemented to fit to the training data to learn and store the means and standard deviations. StandardScaler is then used to transform the training and validation set using data learned from the training data previously. StandardScaler is particularly useful for the dataset, as the input and output features have different scales (e.g., glucose concentration is given in mM, whereas VCD is in cells/mL); if the data were to not be standardized, features with larger magnitudes would have a disproportionate effect on the model development. The Numpy arrays are then transformed using the torch function (?) to create Tensor arrays. 
 
 ### Feature Engineering
+Within the framework of the neural network, feature engineering is not necessarily implemented; instead, the model learns the relationship between the features and targets through 
+
+From the pipeline, PolynomialFeatures generates the independent and interactive terms between the input variables, allowing for the capture of combined and non-linear effects in the model.
 
 ### Model Training
+The neural network model is trained using the AdamW optimizer with fitted parameters (weights, bias); AdamW iteratively reduces the loss function, which is given in the following equation. 
 
-        - Heading 2
-        - 500 - 1500 words
-        - Describe the workflow of the program after `main.py` is executed.
-        - Explain the purpose of each major stage of the workflow and why it exists.
-        - Examples of major stages include (but are not limited to) data loading, preprocessing, feature engineering,
-          model training, etc.
-        - If `main.py` executes code located elsewhere in your repository (e.g., `src/classes.py`), then that code
-          should also be described.
-        - Organize this section using Heading 3 subsections.
-        - For each subsection, describe:
-            - What does this stage of the workflow do?
-            - Why is this stage necessary?
-            - How does this stage contribute to the overall workflow?
-            -
+$$
+L = \frac{1}{nq}\sum_{i=1}^{n}\sum_{j=1}^{q}(y_j-\hat{y}_j)^2
+$$
+
+The AdamW optimizer is instantiated when the FullyConnectedNeuralNetwork is called and used within the Main.py file. 
+
+During training, the training set is split into mini batches, defined by the batch size. AdamW optimization is undergone iteratively over the mini batches as many times as specified by the number of epochs. Throughout the optimization, the samples are shuffled in the training set, the set is split into B groups of mini batches. The weights are updated as such: 
+
+$$
+m_i = \beta_1 m_{i}+(1-\beta_1)\frac{\partial L}{\partial w_i}
+$$
+
+
+$$
+v_i = \beta_2 v_{i}+(1-\beta_2)\left(\frac{\partial L}{\partial w_i}\right)^2
+$$
+
+$$
+w_{i,t}=w_{i}
+-\eta\left[
+\frac{
+\frac{m_{i}}{1-\beta_1^t}
+}{
+\sqrt{\frac{v_{i}}{1-\beta_2^t}}+\epsilon
+}\right]
+-\eta \lambda w_{i}
+$$
+
+where \(m_i\) and \(v_i\) are the running averages of the gradient, \(\frac{\partial L}{\partial w_i}\), and \(\left(\frac{\partial L}{\partial w_i}\right)^2\), respectively; \(t\) is the iteration number; \(\eta\) is the learning rate; \(\lambda\) is the weight decay; \(\beta_1\) and \(\beta_2\) are the decay factors; and \(\epsilon\) is a small constant used to prevent division by zero (default value: \(\epsilon=10^{-8}\)).
+
+For the initial optimization, a predetermined hyperparameter search space is investigated such that every combination of hyperparameters is evaluated using ParameterGrid. ParameterGrid allows for GridSearchCV behaviour even though a train_validation split is used at this stage; the best model configuration is found by initializing the FullyConnectedNeuralNetwork class to train and assess each option of hyperparameters. 
+
+Next, four-fold cross-validation is executed using the cross_validate_model function. Plots for each fold are generated to evaluate the training and validation losses against the number of epochs; this ensures the model has sufficient opportunity to converge. 
+
+[add polynomial model, double check everything is right, check word counts and spelling in word]
+
 ## Analysis
 The optimal model was found to have the following hyperparameters:
 - the hidden layers architecture had 6 hidden layers of the form (8, 16, 32, 16, 8, 4)
