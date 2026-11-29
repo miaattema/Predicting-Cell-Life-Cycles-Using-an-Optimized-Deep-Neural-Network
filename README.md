@@ -70,7 +70,7 @@ w_{i,t}=w_{i}
 -\eta \lambda w_{i}
 $$
 
-where $\(m_i\)$ and \(v_i\) are the running averages of the gradient, \(\frac{\partial L}{\partial w_i}\), and \(\left(\frac{\partial L}{\partial w_i}\right)^2\), respectively; \(t\) is the iteration number; \(\eta\) is the learning rate; \(\lambda\) is the weight decay; \(\beta_1\) and \(\beta_2\) are the decay factors; and \(\epsilon\) is a small constant used to prevent division by zero (default value: \(\epsilon=10^{-8}\)).
+where $\m_i\$ and $\v_i\$ are the running averages of the gradient, $\(\frac{\partial L}{\partial w_i}\)$, and $\(\left(\frac{\partial L}{\partial w_i}\right)^2\)$, respectively; $\(t\)$ is the iteration number; $\(\eta\)$ is the learning rate; $\(\lambda\)$ is the weight decay; $\(\beta_1\)$ and $\(\beta_2\)$ are the decay factors; and $\(\epsilon\)$ is a small constant used to prevent division by zero (default value: \(\epsilon=10^{-8}\)).
 
 For the initial optimization, a predetermined hyperparameter search space is investigated such that every combination of hyperparameters is evaluated using ParameterGrid. ParameterGrid allows for GridSearchCV behaviour even though a train_validation split is used at this stage; the best model configuration is found by initializing the FullyConnectedNeuralNetwork class to train and assess each option of hyperparameters. 
 
