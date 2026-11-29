@@ -20,9 +20,12 @@ This project develops and evaluates a fully connected deep neural network to pre
     
 ## Code Design
 ### Workflow 
-For the creation of the optimized neural network capable of predicting cell growth, death, and production based on various input features, several steps must be undergone. An initial set of optimal hyperparameters is chosen and then cross-validated; next, the impacts of the individual hyperparameters are assessed, and finally, the fully connected optimized neural network is compared to a polynomial model. Several classes and functions are imported throughout the execution of the code. During the production of the optimized neural network as well as the cross-validation, the class FullyConnectedNeuralNetwork is called to load, split, prepare, and train the data, as well as to build, evaluate, and cross-validate the model within the Main.py file. 
+For the creation of the optimized neural network capable of predicting cell growth, death, and production based on various input features, several steps must be undergone. An initial set of optimal hyperparameters is chosen and then cross-validated; next, the impacts of the individual hyperparameters are assessed, and finally, the fully connected optimized neural network is compared to a polynomial model. Several classes and functions are imported throughout the execution of the code. During the production of the optimized neural network as well as the cross-validation, the class FullyConnectedNeuralNetwork is called to load, split, prepare, and train the data, as well as to build, evaluate, and cross-validate the model within the Main.py file. During the comparison to a polynomial model, PolynomialRegression is called to use a machine learning pipeline; this simplifies the code by organizing the preprocessing and feature engineering steps. This pipeline uses the following structure: the data is split, the pipeline objects are instantiated, the target values are predicted, and the evaluation metrics are calculated. 
+
+Calling classes from the src file folder allows for a more organized code; the class acts as a blueprint for Main.Py and is a way for systems to be represented as methods and behaviour. 
+
 ### Data Loading
-The data was imported using pd.read_csv, which loads the provided CSV data file into a two-dimensional Pandas DataFrame, and os.path.join, which combines the file directory into a single path. The features and targets are separated based on their position in the dataset. The CSV file contains data for cell cultures. The first three columns are the target values, which are the specific cell growth, death, and production rates, respectively. The subsequent columns are the input features, comprised of temperature [°C], pH, glucose [mM], glutamine [mM], lactate [mM], ammonia [mM], and viable cell density (VCD) [cells/mL]. The target and feature columns are then converted to NumPy and Tensor arrays so that they can be interpreted by the deep- and machine-learning model libraries. Data is loaded in both the Main.py and Classes.py files.
+The data was imported using pd.read_csv, which loads the provided CSV data file into a two-dimensional Pandas DataFrame, and os.path.join, which combines the file directory into a single path. The features and targets are separated based on their position in the dataset. The CSV file contains data for cell cultures. The first three columns are the target values, which are the specific cell growth, death, and production rates, respectively. The subsequent columns are the input features, comprised of temperature [°C], pH, glucose [mM], glutamine [mM], lactate [mM], ammonia [mM], and viable cell density (VCD) [cells/mL]. The target and feature columns are then converted to NumPy and Tensor arrays so that they can be interpreted by the deep- and machine-learning model libraries. Data is loaded in both the Main.py and Classes.py files. 
 ### Preprocessing
 Each sub-section of the workflow undergoes different preprocessing steps. Preprocessing is important because it prepares the data into a form that can be used for training and optimization. Preprocessing contributes to the workflow by [add]. 
 
@@ -40,7 +43,7 @@ Within the framework of the neural network, feature engineering is not necessari
 From the pipeline, PolynomialFeatures generates the independent and interactive terms between the input variables, allowing for the capture of combined and non-linear effects in the model.
 
 ### Model Training
-The neural network model is trained using the AdamW optimizer with fitted parameters (weights, bias); AdamW iteratively reduces the loss function, which is given in the following equation. 
+The neural network model is trained using the AdamW optimizer with fitted parameters (weights, bias); AdamW iteratively reduces the loss function by finding the optimal weights, which is given in the following equation: 
 
 $$
 L = \frac{1}{nq}\sum_{i=1}^{n}\sum_{j=1}^{q}(y_j-\hat{y}_j)^2
@@ -48,19 +51,19 @@ $$
 
 The AdamW optimizer is instantiated when the FullyConnectedNeuralNetwork is called and used within the Main.py file. 
 
-During training, the training set is split into mini batches, defined by the batch size. AdamW optimization is undergone iteratively over the mini batches as many times as specified by the number of epochs. Throughout the optimization, the samples are shuffled in the training set, the set is split into B groups of mini batches. The weights are updated as such: 
+During training, the training set is split into mini batches, defined by the batch size. AdamW optimization is undergone incrementally over the mini batches as many times as specified by the number of epochs. Throughout the optimization, the samples are shuffled in the training set, the set is split into B groups of mini batches. The weights are updated as such: 
 
 $$
-m_i = \beta_1 m_{i}+(1-\beta_1)\frac{\partial L}{\partial w_i}
+m_i \gets \beta_1 m_{i}+(1-\beta_1)\frac{\partial L}{\partial w_i}
 $$
 
 
 $$
-v_i = \beta_2 v_{i}+(1-\beta_2)\left(\frac{\partial L}{\partial w_i}\right)^2
+v_i \gets \beta_2 v_{i}+(1-\beta_2)\left(\frac{\partial L}{\partial w_i}\right)^2
 $$
 
 $$
-w_{i,t}=w_{i}
+w_{i,t} \gets w_{i}
 -\eta\left[
 \frac{
 \frac{m_{i}}{1-\beta_1^t}
@@ -76,7 +79,11 @@ For the initial optimization, a predetermined hyperparameter search space is inv
 
 Next, four-fold cross-validation is executed using the cross_validate_model function. Plots for each fold are generated to evaluate the training and validation losses against the number of epochs; this ensures the model has sufficient opportunity to converge. 
 
-[add polynomial model, double check everything is right, check word counts and spelling in word]
+After the development of the optimized neural network, the model's hyperparameters are evaluated using sensitivity analysis. 5 levels are chosen for each hyperparameter (i.e., hidden layers architecture, activation function, learning rate, batch size, and weight decay). The optimal hyperparameter is used first; the FullyConnectedNeuralNetwork loops through the other four levels, while keeping the other hyperparameters constant. 
+
+Finally, the optimal model is evaluated against a comparable polynomial model. To do so, the PolynomialRegression class is instantiated within Main.py. The polynomial model evaluates 3 degrees. GridSearchCV finds the models best hyperparameters and model.fit trains the model using the process data. 
+
+To determine the evaluation metrics throughout the execution of the code, the function calculate_metrics is called from the src file folder; this function calculates the RMSE, the NRMSE, and the iterquartile range (IQR). To evaluate the neural network against the polynomial regression, perf_counter is employed to count the number of seconds for training time for both the neural network and the polynomial regression. 
 
 ## Analysis
 The optimal model was found to have the following hyperparameters:
