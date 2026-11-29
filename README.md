@@ -27,7 +27,7 @@ Calling classes from the src file folder allows for a more organized code; the c
 ### Data Loading
 The data was imported using pd.read_csv, which loads the provided CSV data file into a two-dimensional Pandas DataFrame, and os.path.join, which combines the file directory into a single path. The features and targets are separated based on their position in the dataset. The CSV file contains data for cell cultures. The first three columns are the target values, which are the specific cell growth, death, and production rates, respectively. The subsequent columns are the input features, comprised of temperature [°C], pH, glucose [mM], glutamine [mM], lactate [mM], ammonia [mM], and viable cell density (VCD) [cells/mL]. The target and feature columns are then converted to NumPy and Tensor arrays so that they can be interpreted by the deep- and machine-learning model libraries. Data is loaded in both the Main.py and Classes.py files. 
 ### Preprocessing
-Each sub-section of the workflow undergoes different preprocessing steps. Preprocessing is important because it prepares the data into a form that can be used for training and optimization. Preprocessing contributes to the workflow by [add]. 
+Each sub-section of the workflow undergoes different preprocessing steps. Preprocessing is important because it prepares the data into a form that can be used for training and optimization. Preprocessing contributes to the workflow by separating the data such that the model is trained and tested on different subsets of the data. If data were to leak across the training and validation sets, the performance of the model could not truly be tested and it would have the potential to be overfit. 
 
 **Model Optimization**
 
@@ -38,7 +38,7 @@ For the initial model optimization, a train_test_split approach is utilized to s
 Within the FullyConnectedNeuralNetwork Class, the data is split using the train_test_split function. Next, StandardScaler is implemented to fit to the training data to learn and store the means and standard deviations. StandardScaler is then used to transform the training and validation set using data learned from the training data previously. StandardScaler is particularly useful for the dataset, as the input and output features have different scales (e.g., glucose concentration is given in mM, whereas VCD is in cells/mL); if the data were to not be standardized, features with larger magnitudes would have a disproportionate effect on the model development. The Numpy arrays are then transformed using the torch function (?) to create Tensor arrays. 
 
 ### Feature Engineering
-Within the framework of the neural network, feature engineering is not necessarily implemented; instead, the model learns the relationship between the features and targets through 
+Within the framework of the neural network, feature engineering is not necessarily implemented; instead, the model learns the relationship between the features and targets by pairing linear models with non-linear activation functions. 
 
 From the pipeline, PolynomialFeatures generates the independent and interactive terms between the input variables, allowing for the capture of combined and non-linear effects in the model.
 
@@ -205,7 +205,7 @@ Finally, the impact of the weight decay is investigated and summarized in Table 
 Using a weight factor of 0 returned the lowest error across all evaluation metrics. The error is relatively consistent across all weights, again suggesting a minimal impact on the model's performance; however, error increases relatively significantly at a weight of 0.1. This indicates that when the model's weights are shrunk towards zero, the accuracy of the model is hindered, and the model has the potential to be overfit. 
 
 ### Theoretical Improvements 
-More combinations of hyperparameters, more epochs, 
+More combinations of hyperparameters, more epochs, use a larger data set, maybe using extreme values for batch size since there wasnt too much of an impact. 
 ### Comparable Model Performance
 Our optimized model can be compared to an optimized polynomial regression model to 
 
